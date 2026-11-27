@@ -1,17 +1,21 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ThemeProvider as NextThemesProvider } from "next-themes";
+import { ThemeProvider } from "next-themes";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { ResumeProvider } from "@/components/site/resume-provider";
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <NextThemesProvider
+    <ThemeProvider
       attribute="class"
       defaultTheme="dark"
       enableSystem
       disableTransitionOnChange
     >
-      {children}
-    </NextThemesProvider>
+      <TooltipProvider>
+        <ResumeProvider>{children}</ResumeProvider>
+      </TooltipProvider>
+    </ThemeProvider>
   );
 }

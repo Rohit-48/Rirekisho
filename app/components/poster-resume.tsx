@@ -3,219 +3,166 @@
 import { QRCodeSVG } from "qrcode.react";
 import type { ResumeData } from "./resume-data";
 
-export function PosterResume({ data }: { data: ResumeData }) {
+const corners = [
+  "top-3 left-3 border-t border-l",
+  "top-3 right-3 border-t border-r",
+  "bottom-3 left-3 border-b border-l",
+  "bottom-3 right-3 border-b border-r",
+];
+
+function Label({ index, children }: { index: string; children: string }) {
   return (
-    <div className="relative mx-auto w-full max-w-[210mm] overflow-visible p-4 md:p-8">
-      {/* Manila folder */}
-      <div
-        className="absolute inset-0 -z-10 rounded-lg bg-[#8fac8f] shadow-xl"
-        style={{
-          transform: "rotate(-1.5deg)",
-        }}
-      >
-        {/* Folder tab */}
-        <div className="absolute -top-5 right-12 h-8 w-40 rounded-t-md bg-[#7d9a7d]" />
+    <h2 className="mb-4 flex items-center gap-3 font-mono text-[10px] tracking-[0.2em] text-zinc-500 uppercase">
+      <span className="text-zinc-950">[{index}]</span>
+      <span className="h-px w-8 bg-zinc-400" />
+      {children}
+    </h2>
+  );
+}
+
+/** A technical spec-sheet take on the resume: grid paper, registration marks, big type. */
+export function PosterResume({ data }: { data: ResumeData }) {
+  const [first, ...rest] = data.name.split(" ");
+
+  return (
+    <article
+      className="relative mx-auto w-full max-w-[210mm] overflow-hidden bg-[#f6f5f1] text-zinc-950 shadow-sm ring-1 ring-zinc-200 print:min-h-[297mm] print:shadow-none print:ring-0"
+      style={{
+        backgroundImage:
+          "linear-gradient(to right, rgb(0 0 0 / 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgb(0 0 0 / 0.05) 1px, transparent 1px)",
+        backgroundSize: "24px 24px",
+      }}
+    >
+      {corners.map((c) => (
+        <span
+          key={c}
+          aria-hidden
+          className={`absolute size-3 border-zinc-950 ${c}`}
+        />
+      ))}
+
+      {/* top strip */}
+      <div className="flex items-center justify-between border-b border-zinc-950 px-8 py-3 font-mono text-[10px] tracking-[0.2em] uppercase sm:px-12">
+        <span>Spec sheet / {new Date().getFullYear()}</span>
+        <span className="hidden sm:inline">{data.location}</span>
+        <span className="flex items-center gap-2">
+          <span className="size-1.5 rounded-full bg-emerald-600" />
+          Available
+        </span>
       </div>
 
-      {/* Notebook paper */}
-      <div
-        className="relative rounded-sm bg-[#fdfbf0] p-6 text-zinc-900 shadow-lg md:p-10"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(transparent, transparent 31px, #e5e1d0 31px, #e5e1d0 32px)",
-          backgroundPosition: "0 0",
-          backgroundSize: "100% 32px",
-        }}
-      >
-        {/* Hole punch dots */}
-        <div className="absolute left-3 top-10 flex flex-col gap-10">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-2.5 w-2.5 rounded-full bg-[#2a2a2a]"
-              style={{ opacity: 0.85 }}
-            />
-          ))}
-        </div>
-
-        {/* Header block */}
-        <header className="relative pl-8 md:pl-12">
-          <h1
-            className="font-display text-5xl font-black uppercase leading-[0.9] tracking-tight text-zinc-950 md:text-7xl"
-            style={{ fontFamily: "var(--font-display), sans-serif" }}
-          >
-            {data.name.split(" ").map((word, i) => (
-              <span key={i} className="block">
-                {word}
-              </span>
-            ))}
+      <div className="px-8 pt-10 pb-12 sm:px-12">
+        <header className="grid gap-8">
+          <h1 className="text-[clamp(3.5rem,11vw,6.5rem)] leading-[0.82] font-semibold tracking-[-0.06em] uppercase">
+            {first}
+            <br />
+            <span className="text-zinc-400">{rest.join(" ")}</span>
           </h1>
-          <p className="mt-3 font-mono text-sm uppercase tracking-wide text-zinc-700">
-            {data.role} — {data.tagline}
-          </p>
-
-          {/* Diagonal accent tape */}
-          <div
-            className="absolute right-0 top-0 hidden w-40 -translate-y-2 translate-x-2 rotate-12 bg-blue-600 px-3 py-2 shadow-md md:block"
-            style={{ transformOrigin: "center" }}
-          >
-            <div className="font-mono text-[10px] font-bold uppercase leading-tight text-white">
-              {data.stats.map((s, i) => (
-                <div key={i}>
-                  {s.value} / {s.label}
-                </div>
-              ))}
-            </div>
-            {/* Binder clip */}
-            <svg
-              viewBox="0 0 40 40"
-              className="absolute -left-3 top-1/2 h-10 w-10 -translate-y-1/2"
-              fill="none"
-            >
-              <path
-                d="M12 8h16v24H12z"
-                fill="#1f1f1f"
-                stroke="#1f1f1f"
-                strokeWidth="2"
-              />
-              <path
-                d="M16 8v-4a4 4 0 0 1 8 0v4"
-                stroke="#1f1f1f"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-              <circle cx="20" cy="20" r="3" fill="#fdfbf0" />
-            </svg>
-          </div>
+          <dl className="grid border border-zinc-950 font-mono text-[10px] uppercase sm:grid-cols-3">
+            {data.stats.map((s, i) => (
+              <div
+                key={s.label}
+                className={`flex justify-between gap-4 px-3 py-2 ${i > 0 ? "border-t border-zinc-950 sm:border-t-0 sm:border-l" : ""}`}
+              >
+                <dt className="tracking-[0.2em] text-zinc-500">{s.label}</dt>
+                <dd className="font-semibold">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
         </header>
 
-        <hr className="mx-8 my-6 border-dashed border-zinc-400 md:mx-12" />
+        <p className="mt-8 max-w-md border-l-2 border-zinc-950 pl-4 text-base leading-snug">
+          <span className="font-semibold">{data.role}.</span> {data.tagline}
+        </p>
 
-        {/* Body sections */}
-        <div className="space-y-6 pl-8 md:pl-12">
+        <div className="mt-12 grid gap-10 sm:grid-cols-2">
           <section>
-            <h2
-              className="mb-3 text-xl font-black uppercase tracking-tight text-zinc-950"
-              style={{ fontFamily: "var(--font-display), sans-serif" }}
-            >
-              Experience
-            </h2>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
-              {data.experience.map((item) => (
-                <div key={item.name}>
-                  <h3 className="font-mono text-sm font-bold text-zinc-900">
-                    {item.name}
-                  </h3>
-                  <p className="mt-1 font-mono text-xs text-zinc-500">
-                    {item.period}
-                  </p>
-                  <p className="mt-1 font-mono text-sm leading-snug text-blue-600">
-                    → {item.description}
-                  </p>
-                </div>
+            <Label index="01">Experience</Label>
+            <ol className="grid gap-5">
+              {data.experience.map((item, i) => (
+                <li key={item.name} className="grid grid-cols-[2rem_1fr] gap-2">
+                  <span className="font-mono text-[11px] text-zinc-400">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-semibold">{item.name}</h3>
+                    <p className="font-mono text-[10px] tracking-wider text-zinc-500 uppercase">
+                      {item.role} · {item.period}
+                    </p>
+                    <p className="mt-1.5 text-[13px] leading-snug text-zinc-700">
+                      {item.description}
+                    </p>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ol>
           </section>
 
           <section>
-            <h2
-              className="mb-3 text-xl font-black uppercase tracking-tight text-zinc-950"
-              style={{ fontFamily: "var(--font-display), sans-serif" }}
-            >
-              Projects
-            </h2>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
+            <Label index="02">Projects</Label>
+            <ul className="grid border-t border-zinc-950">
               {data.projects.map((item) => (
-                <div key={item.name}>
-                  <h3 className="font-mono text-sm font-bold text-zinc-900">
-                    {item.name}
-                  </h3>
-                  <p className="mt-1 font-mono text-sm leading-snug text-blue-600">
-                    → {item.description}
-                  </p>
+                <li
+                  key={item.name}
+                  className="flex items-baseline justify-between gap-4 border-b border-zinc-300 py-2"
+                >
+                  <span className="text-sm font-semibold">{item.name}</span>
+                  <span className="text-right text-[12px] text-zinc-600">
+                    {item.description}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <section className="mt-12">
+          <Label index="03">Toolkit</Label>
+          <ul className="flex flex-wrap gap-1.5">
+            {data.skills.map((s) => (
+              <li
+                key={s}
+                className="border border-zinc-950 px-2.5 py-1 font-mono text-[11px] uppercase"
+              >
+                {s}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <footer className="mt-12 grid gap-6 border-t border-zinc-950 pt-6 sm:grid-cols-[1fr_auto] sm:items-end">
+          <div>
+            <Label index="04">Contact</Label>
+            <dl className="grid gap-1 font-mono text-[11px]">
+              {[
+                ["Email", data.contact.email],
+                ["Web", data.contact.website],
+                ["GitHub", data.contact.github],
+                ["LinkedIn", data.contact.linkedin],
+              ].map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[5rem_1fr] gap-2">
+                  <dt className="tracking-[0.2em] text-zinc-500 uppercase">{k}</dt>
+                  <dd className="truncate">{v}</dd>
                 </div>
               ))}
-            </div>
-          </section>
-
-          <section>
-            <h2
-              className="mb-3 text-xl font-black uppercase tracking-tight text-zinc-950"
-              style={{ fontFamily: "var(--font-display), sans-serif" }}
-            >
-              Skills
-            </h2>
-            <p className="font-mono text-sm leading-relaxed text-zinc-800">
-              {data.skills.map((skill) => (
-                <span key={skill} className="mr-3 inline-block">
-                  {skill}
-                </span>
-              ))}
-            </p>
-          </section>
-        </div>
-
-        {/* Footer area */}
-        <div className="relative mt-10 flex flex-col items-start justify-between gap-6 pl-8 md:flex-row md:items-end md:pl-12">
-          {/* Ticket stub */}
-          <div
-            className="relative w-64 rotate-[-6deg] rounded-sm border-2 border-dashed border-zinc-400 bg-[#fdfbf0] p-4 shadow-md"
-            style={{
-              borderRightStyle: "dashed",
-            }}
-          >
-            <div className="absolute -right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-[#fdfbf0]" />
-            <h3 className="font-display text-sm font-black uppercase text-zinc-900">
-              Contact
-            </h3>
-            <div className="mt-2 space-y-1 font-mono text-xs text-zinc-700">
-              <div className="flex justify-between">
-                <span>EMAIL</span>
-                <span className="truncate max-w-[120px]">
-                  {data.contact.email}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span>GITHUB</span>
-                <span className="truncate max-w-[120px]">
-                  {data.contact.github}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span>LINKEDIN</span>
-                <span className="truncate max-w-[120px]">
-                  {data.contact.linkedin}
-                </span>
-              </div>
-            </div>
+            </dl>
           </div>
-
-          {/* QR code */}
-          <div className="flex flex-col items-center gap-2">
+          <div className="flex items-end gap-3">
+            <span className="font-mono text-[10px] leading-tight tracking-[0.2em] text-zinc-500 uppercase">
+              Scan
+              <br />
+              for site
+            </span>
             <QRCodeSVG
-              value={`https://${data.contact.linkedin}`}
-              size={64}
-              bgColor="#ffffff"
-              fgColor="#1f1f1f"
+              value={`https://${data.contact.website}`}
+              size={76}
+              bgColor="transparent"
+              fgColor="#09090b"
               level="M"
-              className="rounded bg-white p-1 shadow-sm"
             />
-            <span className="font-mono text-[10px] text-zinc-600">SCAN ME</span>
           </div>
-
-          {/* Badge chips */}
-          <div className="flex flex-wrap justify-end gap-2">
-            {["TS", "NEXT", "RUST", "AWS"].map((chip) => (
-              <span
-                key={chip}
-                className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 font-mono text-xs font-bold text-[#fdfbf0]"
-              >
-                {chip}
-              </span>
-            ))}
-          </div>
-        </div>
+        </footer>
       </div>
-    </div>
+    </article>
   );
 }
